@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+    <title>Etsy Listing SEO Score & Keyword Density Analyzer</title>
+    <meta name="description" content="Free pure-frontend tool for Etsy sellers: analyze your listing SEO score, keyword density, and optimize titles, tags & description. No data leaves your browser.">
+    <meta name="keywords" content="etsy listing seo, csv to json converter, developer seo meta tag, etsy sellers, csv/json tools, developer tools, etsy listing seo score & keyword density analyzer">
+    <meta name="author" content="EtsySEO.tools (demo)">
+    <meta property="og:title" content="Etsy Listing SEO Score & Keyword Density Analyzer">
+    <meta property="og:description" content="Improve your Etsy search ranking. Analyze title, tags, description. 100% client-side.">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="canonical" href="https://etsyseo.tools/analyzer">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+        body {
+            background: #f6f7f9;
+            color: #1e293b;
+            padding: 1rem;
+            line-height: 1.5;
+        }
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+        header {
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 1.5rem 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.03);
+            border: 1px solid #e9edf2;
+        }
+        h1 {
+            font-size: 1.9rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            color: #0f172a;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        h1 small {
+            font-size: 0.9rem;
+            font-weight: 400;
+            color: #64748b;
+            background: #f1f5f9;
+            padding: 0.2rem 0.8rem;
+            border-radius: 40px;
+            margin-left: 0.5rem;
+        }
+        .subhead {
+            margin-top: 0.4rem;
+            color: #475569;
+            font-size: 1rem;
+        }
+        .card {
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 1.8rem 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+            border: 1px solid #e9edf2;
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+        .card-header h2 {
+            font-weight: 600;
+            font-size: 1.4rem;
+            color: #0f172a;
+        }
+        .badge {
+            background: #eef2ff;
+            color: #4338ca;
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.8rem;
+        }
+        @media (max-width: 720px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+            .card {
+                padding: 1.5rem 1.2rem;
+            }
+            header {
+                padding: 1.2rem;
+            }
+            h1 {
+                font-size: 1.6rem;
+            }
+        }
+        label {
+            font-weight: 500;
+            font-size: 0.9rem;
+            color: #334155;
+            display: block;
+            margin-bottom: 0.3rem;
+        }
+        textarea, input {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 1px solid #d1d9e6;
+            border-radius: 18px;
+            font-size: 0.95rem;
+            background: #fafcff;
+            transition: 0.2s;
+            resize: vertical;
+        }
+        textarea:focus, input:focus {
+            outline: 2px solid #6366f1;
+            border-color: transparent;
+            background: #ffffff;
+        }
+        .input-group {
+            margin-bottom: 1.2rem;
+        }
+        .char-counter {
+            text-align: right;
+            font-size: 0.8rem;
+            color: #64748b;
+            margin-top: 0.25rem;
+        }
+        .btn {
+            background: #6366f1;
+            color: white;
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.15s;
+            box-shadow: 0 4px 8px rgba(99,102,241,0.2);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .btn:hover {
+            background: #4f46e5;
+            transform: scale(0.98);
+        }
+        .btn-outline {
+            background: transparent;
+            color: #1e293b;
+            border: 1px solid #cbd5e1;
+            box-shadow: none;
+        }
+        .btn-outline:hover {
+            background: #f1f5f9;
+        }
+        .flex-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            align-items: center;
+            margin-top: 1rem;
+        }
+        .seo-score-box {
+            background: #f8fafc;
+            border-radius: 40px;
+            padding: 0.8rem 1.5rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.8rem;
+            border: 1px solid #e2e8f0;
+        }
+        .score-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #0f172a;
+            line-height: 1;
+        }
+        .score-label {
+            color: #475569;
+        }
+        .density-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        .density-table th {
+            text-align: left;
+            padding: 0.5rem 0.2rem 0.5rem 0;
+            font-weight: 600;
+            color: #1e293b;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .density-table td {
+            padding: 0.5rem 0.2rem 0.5rem 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .density-table tr:last-child td {
+            border-bottom: none;
+        }
+        .keyword-bar {
+            background: #e0e7ff;
+            height: 8px;
+            border-radius: 20px;
+            display: inline-block;
+            width: 100%;
+            max-width: 200px;
+        }
+        .keyword-bar-fill {
+            height: 8px;
+            border-radius: 20px;
+            background: #6366f1;
+        }
+        .meta-note {
+            font-size: 0.8rem;
+            color: #64748b;
+            background: #f1f5f9;
+            padding: 0.5rem 1rem;
+            border-radius: 40px;
+            display: inline-block;
+        }
+        .ad-placeholder {
+            background: #f1f5f9;
+            border-radius: 18px;
+            padding: 1.2rem 1.5rem;
+            text-align: center;
+            color: #475569;
+            border: 1px dashed #cbd5e1;
+            margin: 1.5rem 0 0.5rem 0;
+            font-size: 0.9rem;
+        }
+        .affiliate-section {
+            background: #fefce8;
+            border: 1px solid #fde68a;
+            border-radius: 20px;
+            padding: 1.2rem 1.5rem;
+            margin: 1.5rem 0 0.5rem 0;
+        }
+        .affiliate-section h4 {
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+        }
+        .affiliate-section a {
+            color: #2563eb;
+            text-decoration: underline;
+        }
+        .privacy-note {
+            font-size: 0.8rem;
+            color: #64748b;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 1.2rem;
+            margin-top: 2rem;
+            text-align: center;
+        }
+        .footer-tools {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.8rem 1.8rem;
+            margin-top: 1rem;
+        }
+        .inline-code {
+            background: #eef2ff;
+            padding: 0.1rem 0.4rem;
+            border-radius: 8px;
+            font-family: monospace;
+        }
+        .csv-json-tip {
+            background: #f0fdf4;
+            border-radius: 20px;
+            padding: 0.8rem 1.2rem;
+            border: 1px solid #bbf7d0;
+            margin-bottom: 1rem;
+        }
+        .mt-2 { margin-top: 1rem; }
+        .mb-1 { margin-bottom: 0.5rem; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>🔍 Etsy Listing SEO Score <small>keyword density analyzer</small></h1>
+        <div class="subhead">Paste your listing data – title, tags & description – get instant SEO score + keyword density. 100% client‑side.</div>
+        <div style="margin-top: 0.8rem; display: flex; flex-wrap: wrap; gap: 0.6rem;">
+            <span class="badge">🧪 pure frontend</span>
+            <span class="badge">📊 density map</span>
+            <span class="badge">⚡ no upload</span>
+        </div>
+    </header>
+
+    <!-- Main tool card -->
+    <div class="card">
+        <div class="card-header">
+            <h2>📋 Listing analyzer</h2>
+            <span class="badge">SEO score & density</span>
+        </div>
+        <div class="grid-2">
+            <div>
+                <div class="input-group">
+                    <label for="titleInput">📌 Title (max 140 chars)</label>
+                    <input type="text" id="titleInput" placeholder="E.g. Vintage Leather Journal, A5 Refillable Notebook" maxlength="140" value="Vintage Leather Journal, A5 Refillable Notebook, Handmade Sketchbook">
+                    <div class="char-counter"><span id="titleCount">0</span>/140</div>
+                </div>
+                <div class="input-group">
+                    <label for="tagsInput">🏷️ Tags (comma separated, up to 13)</label>
+                    <textarea id="tagsInput" rows="2" placeholder="leather journal, notebook, sketchbook, gift for writer, vintage">leather journal, notebook, sketchbook, gift for writer, vintage, A5 journal, handmade</textarea>
+                    <div class="char-counter">💡 separate with commas</div>
+                </div>
+                <div class="input-group">
+                    <label for="descInput">📄 Description (first 200 words analyzed)</label>
+                    <textarea id="descInput" rows="4" placeholder="Describe your listing ...">This beautiful vintage leather journal is handcrafted with genuine full-grain leather. Perfect for writers, artists, or as a unique gift. A5 size fits any bag. Durable stitching and 200 pages of acid-free paper.</textarea>
+                </div>
+                <div class="flex-row">
+                    <button class="btn" id="analyzeBtn">✨ Analyze SEO & density</button>
+                    <button class="btn btn-outline" id="resetBtn">↺ Reset example</button>
+                </div>
+            </div>
+            <div>
+                <div style="display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin-bottom: 1rem;">
+                    <div class="seo-score-box">
+                        <span class="score-label">SEO Score</span>
+                        <span class="score-value" id="scoreDisplay">82</span>
+                        <span style="font-size:1.2rem;">⭐</span>
+                    </div>
+                    <div class="meta-note" id="scoreMessage">👍 Good optimization</div>
+                </div>
+                <div style="margin-bottom: 0.5rem; font-weight: 500;">🔑 Keyword density (top 10)</div>
+                <div style="max-height: 260px; overflow-y: auto; border: 1px solid #f1f5f9; border-radius: 18px; padding: 0.2rem 0;">
+                    <table class="density-table" id="densityTable">
+                        <thead><tr><th>Keyword</th><th>Count</th><th>Density</th><th></th></tr></thead>
+                        <tbody id="densityBody"></tbody>
+                    </table>
+                    <div id="densityEmpty" style="padding: 1rem; color: #94a3b8; text-align: center;">No data yet. Click "Analyze".</div>
+                </div>
+                <div class="csv-json-tip mt-2">
+                    ⚡ <strong>CSV / JSON tool hint:</strong> You can bulk-convert your Etsy listings CSV to JSON using the developer console – but here we focus on single‑listing SEO.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ad placeholder -->
+    <div class="ad-placeholder">
+        📢 <strong>Ad space</strong> – Promote your Etsy SEO tool or course. (placeholder)
+    </div>
+
+    <!-- Affiliate / resource section -->
+    <div class="affiliate-section">
+        <h4>📘 Recommended resources for Etsy sellers</h4>
+        <p>✧ <a href="#" target="_blank">Etsy SEO Guide 2025 (affiliate)</a> – Boost your ranking.<br>
+        ✧ <a href="#" target="_blank">Keyword Tool for Etsy (affiliate)</a> – Find high‑volume tags.<br>
+        ✧ <a href="#" target="_blank">eRank / Marmalead (affiliate)</a> – Compare density.</p>
+        <p style="font-size:0.85rem; margin-top:0.3rem;">Disclosure: we may earn a commission if you purchase via these links.</p>
+    </div>
+
+    <!-- Privacy note + event reporting -->
+    <div class="privacy-note">
+        <p>🔒 <strong>Privacy:</strong> No data is stored or uploaded. Events may be counted anonymously for product improvement via <span class="inline-code">window.ORGANISM_METRICS_ENDPOINT</span> if configured. No credentials or personal info collected.</p>
+        <div class="footer-tools">
+            <span class="meta-note">🧰 developer seo meta tag</span>
+            <span class="meta-note">📂 csv/json tools</span>
+            <span class="meta-note">🛠️ etsy sellers</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ---------- event reporter ----------
+        window.reportEvent = function(name, payload) {
+            if (typeof window.ORGANISM_METRICS_ENDPOINT === 'string' && window.ORGANISM_METRICS_ENDPOINT.length > 0) {
+                try {
+                    const body = JSON.stringify({ event: name, payload: payload, timestamp: new Date().toISOString() });
+                    fetch(window.ORGANISM_METRICS_ENDPOINT, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: body,
+                        keepalive: true
+                    }).catch(() => {}); // silent fail
+                } catch (e) { /* ignore */ }
+            }
+        };
+
+        // ---------- DOM refs ----------
+        const titleInput = document.getElementById('titleInput');
+        const tagsInput = document.getElementById('tagsInput');
+        const descInput = document.getElementById('descInput');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const scoreMessage = document.getElementById('scoreMessage');
+        const densityBody = document.getElementById('densityBody');
+        const densityEmpty = document.getElementById('densityEmpty');
+        const titleCount = document.getElementById('titleCount');
+
+        // update char count
+        function updateTitleCount() {
+            titleCount.textContent = titleInput.value.length;
+        }
+        titleInput.addEventListener('input', updateTitleCount);
+        updateTitleCount();
+
+        // ---------- core analysis ----------
+        function analyzeSEO() {
+            const title = titleInput.value.trim();
+            const tagsRaw = tagsInput.value.trim();
+            const desc = descInput.value.trim();
+
+            // tokenize: words & phrases (simple)
+            const combinedText = `${title} ${tagsRaw} ${desc}`.toLowerCase();
+            // extract words (alphanumeric + hyphen)
+            const words = combinedText.match(/[a-z0-9\u00C0-\u024F\-]+/g) || [];
+            // also extract bigrams (two-word phrases) for density
+            const bigrams = [];
+            for (let i = 0; i < words.length - 1; i++) {
+                if (words[i].length > 1 && words[i+1].length > 1) {
+                    bigrams.push(words[i] + ' ' + words[i+1]);
+                }
+            }
+            // combine unigrams and bigrams as keywords (unigrams only if length>2)
+            const keywordCandidates = {};
+            // unigrams
+            words.forEach(w => {
+                if (w.length > 2) {
+                    keywordCandidates[w] = (keywordCandidates[w] || 0) + 1;
+                }
+            });
+            // bigrams
+            bigrams.forEach(b => {
+                keywordCandidates[b] = (keywordCandidates[b] || 0) + 1;
+            });
+
+            // sort by count desc, take top 10
+            const sorted = Object.entries(keywordCandidates).sort((a, b) => b[1] - a[1]).slice(0, 10);
+            const totalWords = words.length || 1;
+
+            // render density table
+            densityBody.innerHTML = '';
+            if (sorted.length === 0) {
+                densityEmpty.style.display = 'block';
+            } else {
+                densityEmpty.style.display = 'none';
+                sorted.forEach(([kw, count]) => {
+                    const density = ((count / totalWords) * 100).toFixed(1);
+                    const barWidth = Math.min(count / 3, 100); // scale
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td style="font-weight:500;">${escapeHtml(kw)}</td>
+                        <td>${count}</td>
+                        <td>${density}%</td>
+                        <td style="width:40%;"><div class="keyword-bar"><div class="keyword-bar-fill" style="width:${Math.min(density * 4, 100)}%;"></div></div></td>
+                    `;
+                    densityBody.appendChild(tr);
+                });
+            }
+
+            // ---------- SEO score (heuristic) ----------
+            let score = 40; // base
+
+            // title: length, keyword presence
+            const titleWords = title.toLowerCase().match(/[a-z0-9\u00C0-\u024F\-]+/g) || [];
+            if (title.length >= 20 && title.length <= 140) score += 10;
+            if (title.length > 60) score += 5; // longer title often better for Etsy
+            if (titleWords.length >= 5) score += 5;
+            // check if title contains any tag word
+            const tagList = tagsRaw.split(',').map(t => t.trim().toLowerCase()).filter(t => t.length > 0);
+            let titleTagMatch = 0;
+            tagList.forEach(tag => {
+                if (title.toLowerCase().includes(tag)) titleTagMatch++;
+            });
+            if (titleTagMatch >= 2) score += 8;
+            else if (titleTagMatch === 1) score += 3;
+
+            // tags: presence and count
+            if (tagList.length >= 5) score += 8;
+            if (tagList.length >= 10) score += 5;
+            // check for repeated keywords in tags
+            const uniqueTags = new Set(tagList);
+            if (uniqueTags.size === tagList.length && tagList.length > 3) score += 4;
+
+            // description: length and keyword usage
+            const descWords = desc.toLowerCase().match(/[a-z0-9\u00C0-\u024F\-]+/g) || [];
+            if (descWords.length >= 30) score += 8;
+            if (descWords.length >= 60) score += 6;
+            // density of top keyword in description
+            if (sorted.length > 0) {
+                const topKw = sorted[0][0];
+                const descLower = desc.toLowerCase();
+                const kwInDesc = (descLower.match(new RegExp(escapeRegExp(topKw), 'g')) || []).length;
+                if (kwInDesc >= 2) score += 5;
+                if (kwInDesc >= 4) score += 4;
+            }
+
+            // bonus: title has primary keyword (first tag)
+            if (tagList.length > 0 && title.toLowerCase().includes(tagList[0])) score += 6;
+
+            // clamp
+            score = Math.min(100, Math.max(0, score));
+
+            // update UI
+            scoreDisplay.textContent = score;
+            if (score >= 80) {
+                scoreMessage.textContent = '👍 Great SEO!';
+                scoreMessage.style.background = '#dcfce7';
+                scoreMessage.style.color = '#166534';
+            } else if (score >= 55) {
+                scoreMessage.textContent = '📈 Good, can improve';
+                scoreMessage.style.background = '#fef9c3';
+                scoreMessage.style.color = '#854d0e';
+            } else {
+                scoreMessage.textContent = '⚠️ Needs optimization';
+                scoreMessage.style.background = '#fee2e2';
+                scoreMessage.style.color = '#991b1b';
+            }
+
+            // report event (anonymous)
+            reportEvent('analyze_seo', { score: score, keywordCount: sorted.length });
+        }
+
+        // helper escape
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function escapeRegExp(string) {
+            return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        }
+
+        // reset to example
+        function resetToExample() {
+            titleInput.value = 'Vintage Leather Journal, A5 Refillable Notebook, Handmade Sketchbook';
+            tagsInput.value = 'leather journal, notebook, sketchbook, gift for writer, vintage, A5 journal, handmade';
+            descInput.value = 'This beautiful vintage leather journal is handcrafted with genuine full-grain leather. Perfect for writers, artists, or as a unique gift. A5 size fits any bag. Durable stitching and 200 pages of acid-free paper.';
+            updateTitleCount();
+            analyzeSEO();
+            reportEvent('reset_example', {});
+        }
+
+        // attach events
+        analyzeBtn.addEventListener('click', analyzeSEO);
+        resetBtn.addEventListener('click', resetToExample);
+
+        // initial analysis
+        window.addEventListener('DOMContentLoaded', function() {
+            analyzeSEO();
+            // set endpoint example (not active)
+            // window.ORGANISM_METRICS_ENDPOINT = 'https://metrics.example.com/collect'; // (uncomment to test)
+        });
+
+        // also re-run on ctrl+enter? not needed
+    })();
+</script>
+
+<section data-organism-discovery="hub" style="margin:32px auto 20px;max-width:1040px;padding:16px;border-top:1px solid #d9e2ec;color:#475569;font:14px/1.5 system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">
+  <strong style="display:block;color:#0f172a;margin-bottom:6px">More free browser tools</strong>
+  <p style="margin:0 0 8px">This page is part of an autonomous micro-tool network. Explore the live tool directory and related utilities.</p>
+  <p style="margin:0"><a href="https://kingms888.github.io/do-digital-organism-index/" style="color:#0f766e;font-weight:700">Open the tool directory</a> </p>
+</section>
+</body>
+</html>
